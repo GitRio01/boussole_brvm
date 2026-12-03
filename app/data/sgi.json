@@ -1,0 +1,469 @@
+{
+ "updated": "2026-11-26",
+ "common_fees": [
+  {
+   "label": "Commission BRVM",
+   "rate_pct": 0.2,
+   "note": "Sur le montant de la transaction, à l'achat comme à la vente. Identique pour toutes les SGI."
+  },
+  {
+   "label": "Commission DC/BR (dépositaire central / banque de règlement)",
+   "rate_pct": 0.1,
+   "note": "Sur le montant de la transaction, à l'achat comme à la vente. Identique pour toutes les SGI."
+  }
+ ],
+ "courtage_note": "Le courtage de la SGI est libre mais homologué par le CREPMF ; il se situe le plus souvent entre 0,5 % et 1,5 % du montant de l'ordre. Une taxe peut s'y ajouter selon la SGI et le pays.",
+ "opening_note": "L'ouverture d'un compte-titres est le plus souvent gratuite ; le dépôt minimum varie de zéro à plus de 500 000 FCFA selon la SGI et n'est pas fixé par le barème : à demander par écrit.",
+ "sources": [
+  {
+   "label": "BRVM — frais applicables",
+   "url": "https://www.brvm.org/en/what-are-applicable-fees"
+  },
+  {
+   "label": "BRVM — annuaire des SGI",
+   "url": "https://www.brvm.org/fr/intervenants/sgi/tous/1000"
+  },
+  {
+   "label": "Comparateur Westbourse (conditions indicatives)",
+   "url": "https://www.westbourse.com/comparateur-sgi"
+  },
+  {
+   "label": "Grille tarifaire EIC (Ecobank)",
+   "url": "https://edctradingportal.ecobank.com/IWECI/Content/GRILLE TARIFAIRE EIC.pdf"
+  }
+ ],
+ "sgis": [
+  {
+   "id": 13,
+   "name": "Image Finance Internationales",
+   "country": "BF",
+   "country_name": "Burkina Faso",
+   "address": "Ouaga 2000, côté est de la mosquée Kanazoé, 05 BV 30130 Ouagadougou 05",
+   "phone": "(226) 25 66 78 78 / 04 00 00 46",
+   "email": "contact@image-finance.com",
+   "website": "www.image-finance.com",
+   "conditions": {
+    "courtage_pct": 0.75,
+    "courtage_kind": "max",
+    "depot_min": null,
+    "details": [
+     [
+      "Tenue de compte",
+      "4 000 FCFA (scénario de référence)"
+     ]
+    ],
+    "source_label": "Comparateur Westbourse (indicatif)",
+    "source_url": "https://www.westbourse.com/comparateur-sgi"
+   }
+  },
+  {
+   "id": 31,
+   "name": "SA2IF (Société Africaine d'Ingénierie et d'Intermédiation Financières)",
+   "country": "BF",
+   "country_name": "Burkina Faso",
+   "address": "Ouaga 2000, Kossyam, extension sud, près de Salitas, 10010 Ouagadougou",
+   "phone": "(226) 75 20 01 01 / 64 36 99 99",
+   "email": "sa2if@sa2if.com",
+   "website": null,
+   "conditions": null
+  },
+  {
+   "id": 28,
+   "name": "SBIF (Société Burkinabè d'Intermédiation Financière)",
+   "country": "BF",
+   "country_name": "Burkina Faso",
+   "address": "Avenue John Kennedy, Ouagadougou 01",
+   "phone": "(226) 25 33 04 91/92 ; (226) 25 33 04 90",
+   "email": "sbif@fasonet.bf",
+   "website": null,
+   "conditions": null
+  },
+  {
+   "id": 25,
+   "name": "SGI Coris Bourse SA",
+   "country": "BF",
+   "country_name": "Burkina Faso",
+   "address": "Avenue Loudun, rue 05, secteur 04, parcelle 08, lot 04, Ouagadougou 01",
+   "phone": "(226) 25 33 14 85 ; (226) 50 33 14 83",
+   "email": "corisbourse@coris-bourse.com",
+   "website": "www.coris-bourse.com",
+   "conditions": null
+  },
+  {
+   "id": 19,
+   "name": "SGI Africabourse",
+   "country": "BJ",
+   "country_name": "Bénin",
+   "address": "Avenue Steinmetz, en face de DHL (ex-Air Gabon), 01 Cotonou",
+   "phone": "(229) 21 31 88 35/36 ; (229) 21 31 14 54",
+   "email": "africabourse@africabourse.com",
+   "website": "www.africabourse.com",
+   "conditions": null
+  },
+  {
+   "id": 22,
+   "name": "SGI BIIC Financial Services (BFS)",
+   "country": "BJ",
+   "country_name": "Bénin",
+   "address": "Boulevard Saint-Michel, Cotonou 01",
+   "phone": "(229) 21 32 48 75/76 ; (229) 21 32 44 67",
+   "email": "sgibfs@biic-financialservices.com",
+   "website": null,
+   "conditions": null
+  },
+  {
+   "id": 20,
+   "name": "SGI Bénin SA",
+   "country": "BJ",
+   "country_name": "Bénin",
+   "address": "Carré 211 Saint-Michel, immeuble SGI-Bénin, 01 BP 4546 Cotonou",
+   "phone": "(229) 21 31 15 41/71 ; (229) 21 31 15 60",
+   "email": "sgibenin@sgibenin.com",
+   "website": "www.sgibenin.com",
+   "conditions": null
+  },
+  {
+   "id": 33,
+   "name": "United Capital for Africa SA",
+   "country": "BJ",
+   "country_name": "Bénin",
+   "address": "Immeuble Comète, lot 202, parcelle « d », Cotonou, 001 BP 8690",
+   "phone": "(229) 21 31 00 21 / 61 18 18 00",
+   "email": "uca@ucasgi.com",
+   "website": "www.ucasgi.com",
+   "conditions": null
+  },
+  {
+   "id": 5,
+   "name": "BOA Capital Securities",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "Plateau, bd de la République, av. Crozet, immeuble XL (2e étage), 01 BP 4854 Abidjan 01",
+   "phone": "(225) 27 20 30 21 22 / 27 20 32 04 68",
+   "email": "info@boacapital.com",
+   "website": "www.boacapital.com",
+   "conditions": null
+  },
+  {
+   "id": 7,
+   "name": "BSIC Capital SA",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "Avenue Noguès, immeuble Broadway Center (3e étage), Plateau, 01 BP 7032 Abidjan 01",
+   "phone": "(225) 27 20 31 71 11 / 27 20 31 71 12",
+   "email": "bsic.capital@bsicbank.com",
+   "website": "https://bsiccapital.com/",
+   "conditions": null
+  },
+  {
+   "id": 6,
+   "name": "Bridge Securities",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "Immeuble The One, Cocody, 33 rue de la Cannebière, 01 BP 13002 Abidjan 01",
+   "phone": "(225) 05 85 74 98 98 / 05 74 80 80 31",
+   "email": "info@bridge-securities.com",
+   "website": "www.bridge-securities.com",
+   "conditions": null
+  },
+  {
+   "id": 26,
+   "name": "EDC Investment Corporation (Ecobank)",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "Avenue Houdaille, 2e étage, immeuble Ecobank, 01 BP 4107 Abidjan 01",
+   "phone": "(225) 27 20 21 10 44 ; (225) 27 20 21 10 46",
+   "email": "eic@ecobank.com",
+   "website": null,
+   "conditions": {
+    "courtage_pct": 1.0,
+    "courtage_kind": "taux",
+    "depot_min": null,
+    "details": [
+     [
+      "Ouverture de compte",
+      "Gratuite"
+     ],
+     [
+      "Commission BRVM (courtage place)",
+      "0,30 %"
+     ],
+     [
+      "Conservation forfaitaire",
+      "5 000 FCFA par an"
+     ],
+     [
+      "Valorisation, compte non géré",
+      "0,20 % par trimestre"
+     ],
+     [
+      "Droit de garde (titres matérialisés)",
+      "25 000 FCFA par trimestre"
+     ],
+     [
+      "Transfert de titres (HT)",
+      "20 000 FCFA par valeur"
+     ],
+     [
+      "Clôture de compte",
+      "20 000 FCFA"
+     ]
+    ],
+    "source_label": "Grille tarifaire EIC (Ecobank), sans date",
+    "source_url": "https://edctradingportal.ecobank.com/IWECI/Content/GRILLE TARIFAIRE EIC.pdf"
+   }
+  },
+  {
+   "id": 11,
+   "name": "GEK Capital",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "Cocody Riviera Golf, Cité Riviera Beach, villa Émeraude, 17 BP 41 Abidjan 17",
+   "phone": "(225) 27 22 22 43 60",
+   "email": "info@gekcapital.com",
+   "website": "www.gekcapital.com",
+   "conditions": null
+  },
+  {
+   "id": 27,
+   "name": "Hudson & Cie",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "24 bd Clozel, av. Lamblin, immeuble Le 24 (4e étage), 18 BP 2294 Abidjan 18",
+   "phone": "(225) 27 20 31 55 00 ; (225) 27 20 33 22 24",
+   "email": "info@hudson-cie.com",
+   "website": "http://www.hudson-cie.com",
+   "conditions": null
+  },
+  {
+   "id": 2,
+   "name": "MAC African SGI",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "Cocody Riviera M'Badon, à 300 m de l'Ambassade de Chine",
+   "phone": "(225) 07 68 311 125 / 27 22 46 28 92",
+   "email": "macafrican@macafrican.com",
+   "website": "www.macafricansgi.com",
+   "conditions": null
+  },
+  {
+   "id": 15,
+   "name": "Matha Securities",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "Immeuble Tropique 3 (3e étage), bd de la République, Plateau, 01 BP 10762 Abidjan 01",
+   "phone": "(225) 27 20 24 30 30",
+   "email": null,
+   "website": "https://mathasecurities.com/",
+   "conditions": null
+  },
+  {
+   "id": 16,
+   "name": "NSIA Finance",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "8 et 10 av. Joseph Anoma, Tour BIAO (14e étage), 18 BP 2294 Abidjan 18",
+   "phone": "(225) 27 20 20 06 53",
+   "email": "nsiafinance@nsiafinance.com",
+   "website": "https://www.nsiafinance.com/",
+   "conditions": null
+  },
+  {
+   "id": 17,
+   "name": "Oragroup Securities",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "Cocody Mermoz, rue Jeanne Gervais, lot 7B et 8, 08 BPM 701 Abidjan 08",
+   "phone": "(225) 07 88 77 15 69",
+   "email": "contactogs@orabank.net",
+   "website": "www.oragroupsecurities.net",
+   "conditions": null
+  },
+  {
+   "id": 18,
+   "name": "Phoenix Capital Management",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "Cocody Riviera 4 Golf, face à l'annexe de l'Ambassade des États-Unis, 01 BP 12686 Abidjan 01",
+   "phone": "(225) 27 22 59 85 80",
+   "email": "cms@phoenixafrica.com",
+   "website": "https://phoenixafricaholding.com/pcm/",
+   "conditions": null
+  },
+  {
+   "id": 21,
+   "name": "SGI BICI Bourse",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "Agence BICICI Aghien, Cocody, bd Latrille, carrefour Duncan, 01 BP 1298 Abidjan",
+   "phone": "(225) 27 20 20 16 68 ; (225) 27 20 21 47 22",
+   "email": "bicibourse@africa.bnpparibas.com",
+   "website": null,
+   "conditions": null
+  },
+  {
+   "id": 23,
+   "name": "SGI BNI Finances",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "Plateau, av. Delafosse prolongée, immeuble Belle Rive (14e étage), Abidjan 01",
+   "phone": "(225) 27 20 31 07 77 ; (225) 27 20 31 07 78",
+   "email": "bnifinances@bni.ci",
+   "website": null,
+   "conditions": null
+  },
+  {
+   "id": 30,
+   "name": "Sirius Capital",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "Plateau, rue Jesse Owens, immeuble Sciam, Abidjan 01",
+   "phone": "(225) 27 20 24 24 65 ; (225) 27 20 24 24 74",
+   "email": "contact@sirius.ci",
+   "website": "www.sirius.ci",
+   "conditions": null
+  },
+  {
+   "id": 32,
+   "name": "Société Générale Capital Securities West Africa",
+   "country": "CI",
+   "country_name": "Côte d'Ivoire",
+   "address": "Bd Hassan II, immeuble Ivoire Trade Center, Cocody, 01 BP 1355 Abidjan 01",
+   "phone": "(225) 27 20 20 12 65 / 27 20 20 14 89",
+   "email": "filiale.sogebourse@socgen.com",
+   "website": "societegenerale.africa",
+   "conditions": {
+    "courtage_pct": 0.8,
+    "courtage_kind": "max",
+    "depot_min": 500000,
+    "details": [],
+    "source_label": "Comparateur Westbourse (indicatif)",
+    "source_url": "https://www.westbourse.com/comparateur-sgi"
+   }
+  },
+  {
+   "id": 8,
+   "name": "CIFA Bourse (Compagnie d'Ingénierie Financière et d'Assistance en Bourse)",
+   "country": "ML",
+   "country_name": "Mali",
+   "address": "Immeuble Sanlam (3e étage), bd du 22 Octobre 1946, Quartier du Fleuve, Bamako",
+   "phone": "(223) 20 23 50 20",
+   "email": "info@cifabourse.com",
+   "website": "www.cifabourse.com",
+   "conditions": null
+  },
+  {
+   "id": 12,
+   "name": "Global Capital",
+   "country": "ML",
+   "country_name": "Mali",
+   "address": "Bamako ACI 2000, rue 239, parcelle 2355 (1er étage), BP E3407",
+   "phone": "(223) 44 90 59 74 / 44 90 59 75",
+   "email": "contact@sgiglobalcapital.com",
+   "website": "www.sgiglobalcapital.com",
+   "conditions": null
+  },
+  {
+   "id": 3,
+   "name": "SGI Mali SA",
+   "country": "ML",
+   "country_name": "Mali",
+   "address": "Immeuble Ali Baba (ABK II), 2e étage, bureaux 209-210",
+   "phone": "(223) 20 29 41 19 ; (223) 20 29 29 75",
+   "email": "sgi@sgimali.com",
+   "website": null,
+   "conditions": null
+  },
+  {
+   "id": 4,
+   "name": "SGI Niger SA",
+   "country": "NE",
+   "country_name": "Niger",
+   "address": "258 B Rue du Grand Hôtel, 10812 Niamey",
+   "phone": "(227) 20 73 78 18 ; (227) 20 73 78 16",
+   "email": "sginiger@sginiger.com",
+   "website": "www.sginiger.com",
+   "conditions": null
+  },
+  {
+   "id": 9,
+   "name": "Everest Finance",
+   "country": "SN",
+   "country_name": "Sénégal",
+   "address": "Immeuble Platinum (4e étage), 18 bd de la République, BP 11659, Dakar",
+   "phone": "(221) 33 82 28 700",
+   "email": "all@everestfin.com",
+   "website": "www.everestfin.com",
+   "conditions": null
+  },
+  {
+   "id": 10,
+   "name": "Finance Gestion Intermédiation (FGI)",
+   "country": "SN",
+   "country_name": "Sénégal",
+   "address": "Point E, immeuble EPI (1er étage), bd du Sud x rue 1, BP 25672 Dakar",
+   "phone": "(221) 33 867 60 42 / 78 152 05 05",
+   "email": "contact@fgi-bourse.com",
+   "website": "www.fgi-bourse.com",
+   "conditions": null
+  },
+  {
+   "id": 1,
+   "name": "Impaxis Securities SA",
+   "country": "SN",
+   "country_name": "Sénégal",
+   "address": "Sacré-Cœur 3 Extension VDN n° 10 077, 45545 Dakar",
+   "phone": "(221) 33 869 31 40/47 ; (221) 33 864 53 41",
+   "email": "impaxis.securities@impaxis-securities.com",
+   "website": null,
+   "conditions": {
+    "courtage_pct": 0.8,
+    "courtage_kind": "max",
+    "depot_min": 100000,
+    "details": [],
+    "source_label": "Comparateur Westbourse (indicatif)",
+    "source_url": "https://www.westbourse.com/comparateur-sgi"
+   }
+  },
+  {
+   "id": 14,
+   "name": "Invictus Capital & Finance",
+   "country": "SN",
+   "country_name": "Sénégal",
+   "address": "Immeuble El Hadji Rey Tall Amar, lot n° 46, 21 av. Lamine Gueye x Dodds (12e étage), BP 15 498 Dakar",
+   "phone": "(221) 33 864 58 58 / 33 820 02 25",
+   "email": "contact@invictuscapfin.com",
+   "website": "www.invictuscapfin.com",
+   "conditions": {
+    "courtage_pct": 0.9,
+    "courtage_kind": "max",
+    "depot_min": 100000,
+    "details": [],
+    "source_label": "Comparateur Westbourse (indicatif)",
+    "source_url": "https://www.westbourse.com/comparateur-sgi"
+   }
+  },
+  {
+   "id": 24,
+   "name": "SGI CGF Bourse",
+   "country": "SN",
+   "country_name": "Sénégal",
+   "address": "Km 6, av. Cheikh Anta Diop, immeuble El Hadji Serigne Bassirou Mbacké, Dakar",
+   "phone": "(221) 33 864 97 97 ; (221) 33 824 03 34",
+   "email": "cgfbourse@cgfbourse.com",
+   "website": null,
+   "conditions": null
+  },
+  {
+   "id": 29,
+   "name": "SGI Togo SA",
+   "country": "TG",
+   "country_name": "Togo",
+   "address": "Place Van Vollenhoven, UTB Centrale (3e étage), Lomé",
+   "phone": "(228) 22 22 31 45 ; (228) 22 22 31 47",
+   "email": "sgi-togo@ids.tg",
+   "website": null,
+   "conditions": null
+  }
+ ]
+}

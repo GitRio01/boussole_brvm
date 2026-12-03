@@ -1,0 +1,32 @@
+# Collecte du soir (cours officiels, actualités, communiqués, PDF, dividendes) sans ton PC.
+# Lundi-vendredi à 17:05 UTC (= heure d'Abidjan). Lancement manuel possible : onglet Actions > « Collecte du soir » > Run workflow.
+name: Collecte du soir
+
+on:
+  schedule:
+    - cron: "5 17 * * 1-5"
+  workflow_dispatch:
+
+concurrency:
+  group: collecte-soir
+  cancel-in-progress: false
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      ENVIRONMENT: prod
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Lecteur de PDF scannés (OCR français)
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-fra
+      - run: pip install -r requirements.txt
+      - name: Collecte
+        run: python -m scripts.collect_daily

@@ -1,0 +1,8 @@
+ticker,date,sens,rapport,cours_avant,cours_apres,volume_avant,volume_apres
+ABJC.CI,2008-09-23,fractionnement,2,1156.0,650.0,2580,400
+CFAC.CI,2010-03-04,fractionnement,2,213.0,120.0,1100,11000
+ETIT.TG,2006-09-29,fractionnement,2,262.0,142.0,504550,20440
+ETIT.TG,2006-10-04,fractionnement,2,262.0,132.0,283160,20440
+SMBC.CI,2009-08-27,fractionnement,2,13250.0,7246.0,68,212
+SMBC.CI,2009-09-01,fractionnement,2,13250.0,6725.0,80,328
+SOGC.CI,2002-06-10,fractionnement,2,900.0,502.0,110,2860

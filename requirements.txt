@@ -1,0 +1,23 @@
+# Compatible Python 3.12 -> 3.14 (l'ancien « pandas<3 » du socle bloquait l'installation sous Python 3.14).
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic-settings>=2.4
+sqlalchemy>=2.0
+psycopg[binary]>=3.2.10
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+xgboost>=2.1
+joblib>=1.4
+requests>=2.32
+beautifulsoup4>=4.12
+feedparser>=6
+pypdf>=4
+pymupdf>=1.24
+pytesseract>=0.3.10
+pillow>=10
+APScheduler>=3.10,<4
+python-dotenv>=1.0
+pytest>=8
+httpx>=0.27
+cryptography>=42

@@ -1,0 +1,38 @@
+# Relevés en direct pendant la séance (toutes les 30 s) la séance du jour est réécrite à chaque changement, sans ton PC.
+# Un job GitHub dure 6 h au maximum : la séance (09:00-15:30 UTC) est donc couverte par deux lancements qui se chevauchent
+# (les lignes identiques ne sont pas réécrites, le chevauchement ne crée pas de doublons).
+name: Collecte en direct
+
+on:
+  schedule:
+    - cron: "50 8 * * 1-5"     # 08:50 UTC : de 09:00 à 14:55
+    - cron: "40 14 * * 1-5"    # 14:40 UTC : de 14:45 à 15:30 puis clôture
+  workflow_dispatch:
+    inputs:
+      debut: { description: "Heure UTC de début (HH:MM)", default: "09:00" }
+      fin:   { description: "Heure UTC de fin (HH:MM)", default: "15:30" }
+
+concurrency:
+  group: collecte-direct-${{ github.event.schedule || 'manuel' }}
+  cancel-in-progress: false
+
+jobs:
+  direct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      ENVIRONMENT: prod
+      PYTHONIOENCODING: utf-8
+      DEBUT: ${{ github.event.inputs.debut || (github.event.schedule == '40 14 * * 1-5' && '14:45' || '09:00') }}
+      FIN: ${{ github.event.inputs.fin || (github.event.schedule == '40 14 * * 1-5' && '15:30' || '14:55') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Relevés en direct
+        # chaque relevé qui change quelque chose réécrit la séance du jour (dernière valeur) ; la collecte de 17 h la confirme
+        run: python -m scripts.collect_live --debut "$DEBUT" --fin "$FIN"

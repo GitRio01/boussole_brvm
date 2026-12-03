@@ -1,0 +1,13 @@
+id,ticker,date,close,prev,next,facteur,volume,source
+232989,ABJC.CI,2012-01-31,119.0,400.0,398.0,0.3,51840,brvm_historique_fusionne.csv
+335867,PRSC.CI,2011-11-30,421.0,1250.0,1344.0,0.32,137500,brvm_historique_fusionne.csv
+338364,SAFC.CI,2015-02-12,26.92,272.0,272.0,0.1,2380,brvm_historique_fusionne.csv
+338379,SAFC.CI,2015-08-07,31.09,313.0,313.0,0.1,244,brvm_historique_fusionne.csv
+338418,SAFC.CI,2016-05-16,33.25,336.0,336.0,0.1,3010,brvm_historique_fusionne.csv
+338435,SAFC.CI,2016-08-15,36.06,362.0,362.0,0.1,140,brvm_historique_fusionne.csv
+373338,SLBC.CI,2014-08-07,47500.0,23750.0,23950.0,1.99,0,brvm_historique_fusionne.csv
+373394,SLBC.CI,2014-12-25,40000.0,20000.0,20000.0,2.0,20,brvm_historique_fusionne.csv
+414239,UNXC.CI,2014-08-07,7200.0,1440.0,1480.0,4.93,20,brvm_historique_fusionne.csv
+414314,UNXC.CI,2015-02-09,8500.0,1700.0,1640.0,5.09,50,brvm_historique_fusionne.csv
+414317,UNXC.CI,2015-02-12,8200.0,1640.0,1640.0,5.0,250,brvm_historique_fusionne.csv
+414352,UNXC.CI,2015-04-06,13800.0,2760.0,2774.0,4.99,960,brvm_historique_fusionne.csv

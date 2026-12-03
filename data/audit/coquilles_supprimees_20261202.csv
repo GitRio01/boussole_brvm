@@ -1,0 +1,5 @@
+id,ticker,date,close,prev,next,facteur,volume,source
+261873,BOAN.NE,2015-12-24,4720.6,3631.0,3928.0,1.25,192,brvm_historique_fusionne.csv
+261874,BOAN.NE,2015-12-25,4720.6,3631.0,3928.0,1.25,192,brvm_historique_fusionne.csv
+324844,ONTBF.BF,2015-12-24,3225.0,6450.0,6495.0,0.5,21408,brvm_historique_fusionne.csv
+324845,ONTBF.BF,2015-12-25,3225.0,6450.0,6495.0,0.5,21408,brvm_historique_fusionne.csv

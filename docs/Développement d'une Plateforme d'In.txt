@@ -1,0 +1,85 @@
+Développement d'une Plateforme d'Intelligence Artificielle pour la BRVM
+Rôle : Tu es un ingénieur logiciel senior spécialisé en architecture de données financières, en ingénierie de données (Data Engineering) et en science des données (Data Science). Tu maîtrises Python, les pipelines ETL, les bases de données relationnelles et les modèles de séries temporelles.
+
+Objectif : Concevoir et développer une application complète (backend + pipeline de données + module de prédiction) permettant de collecter, stocker, traiter et analyser les données historiques et en temps réel de la Bourse Régionale des Valeurs Mobilières (BRVM). L'application doit croiser les données de marché avec les actualités économiques et politiques pour générer des prédictions sur les cours des actions.
+
+Contraintes techniques et sources de données :
+
+Sources cibles principales : BRVM, Sika Finance et Richbourse.
+
+Données de marché : Historique des cours (OHLCV), capitalisations, indices (BRVM Composite, BRVM 30, Prestige), dividendes.
+
+Données fondamentales et actualités : Publications financières des sociétés cotées, actualités économiques et politiques impactant la zone UEMOA (décisions de la BCEAO, inflation, croissance du PIB) .
+
+Langage principal : Python (pour la flexibilité de l'écosystème Data/IA).
+
+Spécifications fonctionnelles à implémenter :
+
+1. Module de Collecte (Ingestion)
+
+Développer des scrapers robustes (avec BeautifulSoup, Scrapy ou Selenium si nécessaire) pour Sika Finance et Richbourse. Tu dois gérer le rendu dynamique des pages si nécessaire et respecter les limites de taux (rate limiting).
+
+Collecte historique : Récupérer l'historique complet des cours depuis la création des titres (ou sur une profondeur maximale disponible).
+
+Collecte d'actualités : Extraire les articles de presse financière liés aux entreprises cotées (ex: SMB, Sonatel, ecobank) et les communiqués macroéconomiques .
+
+Planification : Mettre en place un ordonnanceur (ex: APScheduler ou Celery) pour exécuter la collecte de manière incrémentale à chaque publication de données (quotidienne pour les cours, en flux pour les news).
+
+2. Module de Stockage (Data Warehouse)
+
+Concevoir un schéma de base de données relationnelle (PostgreSQL recommandé) ou un Data Lake (Parquet) pour stocker :
+
+Table_Cours (Ticker, Date, Ouverture, Haut, Bas, Clôture, Volume, Variation).
+
+Table_Actualites (Date, Source, Titre, Contenu, Ticker_Associé, Sentiment).
+
+Table_Macro (Indicateurs BCEAO, Taux directeurs, Inflation).
+
+Assurer l'intégrité des données (dédoublonnage, gestion des valeurs manquantes).
+
+3. Module de Traitement et d'Analyse (Feature Engineering)
+
+Analyse de Sentiment : Appliquer un modèle NLP (ex: spaCy ou Transformers via Hugging Face, adapté au français) sur les actualités collectées pour générer un score de sentiment quotidien par entreprise.
+
+Indicateurs Techniques : Calculer les moyennes mobiles (SMA, EMA), le RSI, le MACD, et les bandes de Bollinger à partir des données historiques.
+
+Fusion de Données : Créer un dataset unifié alignant les dates de cours avec les scores de sentiment et les indicateurs macroéconomiques.
+
+4. Module de Prédiction (Machine Learning)
+
+Implémenter des modèles de prévision de séries temporelles (ex: Prophet de Facebook, LSTM via TensorFlow/Keras, ou XGBoost pour une approche par features).
+
+Cible : Prédire le cours de clôture à J+1, J+5 ou J+30.
+
+Entraînement : Utiliser les données historiques fusionnées (cours + sentiment + macro). Effectuer une validation croisée temporelle (TimeSeriesSplit) pour éviter le data leakage.
+
+Fournir des métriques d'évaluation (RMSE, MAE, MAPE) et sauvegarder le modèle entraîné (via joblib ou pickle).
+
+5. Interface et API (Backend)
+
+Développer une API REST avec FastAPI (ou Flask) exposant les endpoints suivants :
+
+GET /stocks : Liste des entreprises et derniers cours.
+
+GET /stocks/{ticker}/history : Historique des prix.
+
+GET /predict/{ticker} : Retourne la prédiction du modèle avec la date et l'intervalle de confiance.
+
+GET /news/{ticker} : Dernières actualités avec score de sentiment.
+
+6. Livrables attendus
+Fournis-moi le code source structuré de manière modulaire (dossiers scrapers/, database/, models/, api/). Inclus un fichier requirements.txt et un README.md expliquant comment configurer l'environnement (variables d'environnement pour les identifiants de base de données) et lancer le pipeline complet (collecte -> stockage -> entraînement -> API).
+
+Note importante : Prends en compte la spécificité du marché BRVM (faible liquidité, nombre limité de titres) dans le choix des hyperparamètres des modèles pour éviter le sur-apprentissage.
+
+Conseils pour l'exécution de ce projet
+Une fois que tu auras généré le code avec ce prompt, voici quelques points d'attention spécifiques à la BRVM qui pourront faire la différence :
+
+Qualité des données historiques : Les sites comme Sika Finance et Richbourse peuvent avoir des historiques incomplets ou des formats de dates variables. Prévois une étape de nettoyage manuel ou semi-automatique pour vérifier la cohérence des séries (ex: vérifier qu'il n'y a pas de jours fériés où le marché est indiqué comme ouvert).
+
+Le problème de la faible liquidité : Sur la BRVM, beaucoup d'actions ne se échangent pas tous les jours. Les modèles de prédiction classiques (comme les moyennes mobiles) peuvent être trompeurs sur ces titres. Il est souvent plus pertinent de se concentrer sur les valeurs les plus liquides (Sonatel, les banques) pour les prédictions, ou d'utiliser des modèles qui gèrent les données manquantes nativement.
+
+Sources alternatives pour les news : Si le scraping de Sika/Richebourse pour les news est trop complexe (protection anti-bot), tu peux compléter avec des flux RSS de sites comme Agence Ecofin ou Financial Afrik, qui couvrent très bien l'actualité des entreprises de la zone UEMOA et sont plus faciles à parser .
+
+Utilisation de bibliothèques existantes : Il existe déjà des packages Python comme brvmpy ou afrimarkets qui scrapent les données BRVM . Tu peux t'en inspirer ou les utiliser comme fallback si tes propres scrapers échouent, mais pour un projet professionnel, il est souvent plus sûr de construire sa propre logique de collecte pour garantir la pérennité (ces packages amateurs peuvent cesser d'être maintenus).
+pour chaque etape du projet je veux des code structurés et commentés

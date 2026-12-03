@@ -1,0 +1,13 @@
+h,modèle,(a) couverture,(b) score meilleur et significatif,(c) 2e moitié,RETENU
+5,cône empirique,True,False,False,False
+5,EWMA gaussien,True,False,False,False
+5,"GARCH(1,1)-t",True,False,False,False
+5,GJR-GARCH-t,True,False,False,False
+20,cône empirique,True,False,False,False
+20,EWMA gaussien,True,False,False,False
+20,"GARCH(1,1)-t",True,False,False,False
+20,GJR-GARCH-t,True,False,False,False
+60,cône empirique,True,False,False,False
+60,EWMA gaussien,True,False,False,False
+60,"GARCH(1,1)-t",True,False,False,False
+60,GJR-GARCH-t,True,False,False,False

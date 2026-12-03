@@ -1,0 +1,19 @@
+# Déploiement de l'API sur Render (offre gratuite). Render > New > Blueprint > choisir le dépôt boussole_brvm.
+services:
+  - type: web
+    name: boussole-brvm-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements-api.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: ENVIRONMENT
+        value: prod
+      - key: DATABASE_URL        # chaîne de connexion Supabase : à saisir dans Render, jamais dans le dépôt
+        sync: false
+      - key: CORS_ORIGINS        # adresse du site Vercel, ex. https://boussole-brvm.vercel.app
+        sync: false

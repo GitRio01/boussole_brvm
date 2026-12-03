@@ -1,0 +1,14 @@
+# Dépendances de l'API seule (hébergement gratuit, 512 Mo de mémoire) : sans xgboost, lecture de PDF ni OCR, qui servent à la collecte.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic-settings>=2.4
+sqlalchemy>=2.0
+psycopg[binary]>=3.2.10
+pandas>=2.2
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.5
+joblib>=1.4
+requests>=2.32
+beautifulsoup4>=4.12
+feedparser>=6
