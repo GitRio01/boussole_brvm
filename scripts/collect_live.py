@@ -52,7 +52,8 @@ def main() -> None:
     if not a.une_fois:
         n = _now()
         if n.weekday() >= 5:
-            raise SystemExit("Week-end : pas de séance.")
+            log.info("Pas de séance aujourd'hui (week-end) : rien à collecter.")
+            return
         while (n.hour, n.minute) < h0:
             log.info("Attente de l'ouverture (%02d:%02d UTC)…", *h0)
             time.sleep(min(60, a.interval))
