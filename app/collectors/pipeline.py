@@ -15,7 +15,7 @@ from app.pipeline.loaders import upsert_articles, upsert_financials
 from scripts.download_sika_history import make_session
 
 log = logging.getLogger(__name__)
-STEPS = ["prices", "news", "rss", "communiques", "docs", "bceao", "link", "macro", "dividends"]
+STEPS = ["prices", "news", "rss", "communiques", "docs", "bceao", "link", "macro", "dividends", "bonds"]
 
 
 def step_prices(db: Session, ctx: dict) -> tuple[int, str]:
@@ -110,18 +110,25 @@ def step_macro(db: Session, ctx: dict) -> tuple[int, str]:
 
     from collections import Counter
 
-    total, read, skipped = 0, 0, 0
+    from datetime import datetime, timedelta
+
+    limite = datetime.utcnow() - timedelta(days=365)
+    total, read, skipped, anciens = 0, 0, 0, 0
     reasons: Counter = Counter()
     samples: dict[str, str] = {}
-    docs = db.execute(select(Document.id, Document.url).where(Document.source == "bceao", Document.text.is_not(None))
+    docs = db.execute(select(Document.id, Document.url, Document.published_at).where(Document.source == "bceao", Document.text.is_not(None))
                       .order_by(Document.id)).all()
     db.commit()
-    for doc_id, url in docs:
+    for doc_id, url, publie in docs:
+        vieux = publie is not None and publie < limite
         text = db.scalar(select(Document.text).where(Document.id == doc_id))
         try:
             kind, parsed = bceao_rates.parse_text(text or "")
         except Exception as err:  # noqa: BLE001 - un document illisible ne bloque pas les autres
             log.warning("macro : document ignoré %s : %s", url, err)
+            if vieux:
+                anciens += 1
+                continue
             skipped += 1
             reasons["document illisible"] += 1
             samples.setdefault("document illisible", f"{url} :: {err}")
@@ -129,6 +136,11 @@ def step_macro(db: Session, ctx: dict) -> tuple[int, str]:
         if not kind:
             continue
         read += 1
+        if vieux:       # PDF de plus d'un an : colonnes perdues à l'extraction, lignes volontairement non devinées ; sans effet sur le statut
+            anciens += parsed.skipped
+            if not ctx["dry_run"]:
+                total += upsert_macro(db, parsed.rows, doc_url=url)
+            continue
         skipped += parsed.skipped
         for reason, line in parsed.skip_details:
             reasons[reason] += 1
@@ -136,6 +148,8 @@ def step_macro(db: Session, ctx: dict) -> tuple[int, str]:
         if not ctx["dry_run"]:
             total += upsert_macro(db, parsed.rows, doc_url=url)
     msg = f"{read} documents chiffrés lus"
+    if anciens:
+        msg += f" | {anciens} lignes illisibles dans des documents de plus d'un an (non devinées)"
     if skipped:
         msg += f" | {skipped} lignes ignorées (format inattendu)"
         for reason, n_r in reasons.most_common():
@@ -219,10 +233,30 @@ def step_etats_financiers(db: Session, ctx: dict) -> tuple[int, str]:
     return added, msg
 
 
+def step_bonds(db: Session, ctx: dict) -> tuple[int, str]:
+    """Cotations du jour des obligations (brvm.org). Pas d'historique : une journée manquée ne se rattrape pas, d'où l'étape quotidienne."""
+    from app.collectors import bonds as bc
+    from app.pipeline import bonds as pipe
+
+    rows: list[dict] = []
+    for cat, url in bc.LISTINGS.items():
+        rows += bc.parse_listing_html(ctx["fetcher"].get(url).text, cat)
+    uniq: dict[str, dict] = {}
+    for r in rows:                      # une obligation peut figurer dans deux listes : la première catégorie gagne
+        uniq.setdefault(r["code"], r)
+    rows = list(uniq.values())
+    if not rows:
+        raise RuntimeError("aucune obligation reconnue : structure de la page BRVM modifiée ?")
+    if ctx["dry_run"]:
+        return 0, f"{len(rows)} obligations lues (rien écrit)"
+    res = pipe.upsert_bonds(db, rows)
+    return res.get("quotes", 0), f"{len(rows)} obligations lues | {res}"
+
+
 RUNNERS: dict[str, Callable[[Session, dict], tuple[int, str]]] = {
     "prices": step_prices, "news": step_news, "rss": step_rss, "communiques": step_communiques,
     "docs": step_docs, "bceao": step_bceao, "link": step_link, "macro": step_macro, "dividends": step_dividends,
-    "financials": step_financials, "etats_financiers": step_etats_financiers,
+    "financials": step_financials, "etats_financiers": step_etats_financiers, "bonds": step_bonds,
 }
 
 

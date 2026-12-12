@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { api } from "./api.js";
+import { LegendeZones, Pastille, useZones } from "./ZoneCanal.jsx";
 import { nf, pct } from "./format.js";
 import { LABEL, parTicker, repartition } from "./sentiment.js";
 import { Flag, TickerLogo } from "./Logo.jsx";
@@ -152,7 +153,8 @@ function Sentiment({ news }) {
   );
 }
 
-function Watchlist({ market, stocks, sectorOf, sentOf, onOpen, onMarket }) {
+function Watchlist({ market: brut, stocks, sectorOf, sentOf, onOpen, onMarket }) {
+  const market = useZones(brut);
   const [q, setQ] = useState("");
   const [all, setAll] = useState(false);
   const names = useMemo(() => Object.fromEntries((stocks || []).map((s) => [s.ticker, s.name])), [stocks]);
@@ -174,9 +176,10 @@ function Watchlist({ market, stocks, sectorOf, sentOf, onOpen, onMarket }) {
           <input type="search" placeholder="Rechercher une valeur ou un ticker" aria-label="Rechercher une valeur ou un ticker" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
       </div>
+      <LegendeZones rows={rows} onOpen={onOpen} />
       <div className="scroll bare">
         <table className="watch">
-          <thead><tr><th>Valeur</th><th>Secteur</th><th className="r">Cours (FCFA)</th><th className="r">Var. jour</th><th style={{ minWidth: 230 }}>Prévision J+5 et intervalle</th><th>Sentiment</th></tr></thead>
+          <thead><tr><th>Valeur</th><th>Secteur</th><th className="r">Cours (FCFA)</th><th className="r">Var. jour</th><th title="Part des séances que le titre a passées dans la zone où il est aujourd'hui (zones = écart à la droite de régression). Vert : il y séjourne souvent. ⚑ : vient d'atteindre une zone habituelle.">Zone canal</th><th style={{ minWidth: 230 }}>Prévision J+5 et intervalle</th><th>Sentiment</th></tr></thead>
           <tbody>
             {shown.map((r) => {
               const w = 20 + 60 * ((r.range_5_adjusted || 0) / maxR);
@@ -187,6 +190,7 @@ function Watchlist({ market, stocks, sectorOf, sentOf, onOpen, onMarket }) {
                   <td className="muted">{sectorOf[r.ticker] || "—"}</td>
                   <td className="num">{nf(r.last_close, 2)}</td>
                   <td className={`num strong ${r.variation > 0 ? "up" : r.variation < 0 ? "down" : ""}`}>{r.variation == null ? "—" : `${r.variation > 0 ? "▲ " : r.variation < 0 ? "▼ " : ""}${pct(r.variation, 1)}`}</td>
+                  <td><Pastille zc={r.zc} /></td>
                   <td>
                     <div className="fc-cell">
                       <div className="fc-track" title={r.range_5_adjusted == null ? "" : `± ${nf(r.range_5_adjusted, 1)} % à 90 %`}>
@@ -199,7 +203,7 @@ function Watchlist({ market, stocks, sectorOf, sentOf, onOpen, onMarket }) {
                 </tr>
               );
             })}
-            {!shown.length && <tr><td colSpan="6" className="muted">Aucune valeur trouvée.</td></tr>}
+            {!shown.length && <tr><td colSpan="7" className="muted">Aucune valeur trouvée.</td></tr>}
           </tbody>
         </table>
       </div>

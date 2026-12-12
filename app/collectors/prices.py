@@ -14,7 +14,7 @@ import time
 from datetime import date, timedelta
 
 import pandas as pd
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import DBAPIError, OperationalError
 from sqlalchemy.orm import Session
 
@@ -42,7 +42,10 @@ def _un_titre(db: Session, session, inst_id: int, db_ticker: str, today: date, d
     if not sika_t:
         bilan["inconnus"].append(db_ticker)
         return
-    last = db.scalar(select(func.max(MarketPrice.session_date)).where(MarketPrice.instrument_id == inst_id))
+    # Référence = dernière séance CONFIRMÉE (hors relevés en direct) : les lignes « sika_live » ne sont que des clôtures provisoires, que la
+    # collecte officielle doit remplacer. Sinon elles restent à vie (clôture provisoire, volume partiel, échelle non ajustée des dividendes).
+    last = db.scalar(select(func.max(MarketPrice.session_date)).where(
+        MarketPrice.instrument_id == inst_id, or_(MarketPrice.source.is_(None), MarketPrice.source != "sika_live")))
     ref_db = (db.scalar(select(MarketPrice.close).where(MarketPrice.instrument_id == inst_id, MarketPrice.session_date == last))
               if last else None)
     db.commit()   # libère la connexion AVANT le téléchargement : une connexion laissée ouverte pendant les appels HTTP est coupée par Supabase

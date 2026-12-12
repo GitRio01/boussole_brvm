@@ -89,8 +89,19 @@ export default function MarcheBRVM({ onOpen, analyse }) {
   else if (error) contenu = <p className="muted">Marché indisponible : {error.message}</p>;
   else if (!d?.date) contenu = <p className="muted">Aucune cotation en base.</p>;
   else if (vue === "indices") {
-    contenu = <Liste titre="Indices" lignes={d.indices} onOpen={onOpen}
-      colonnes={[{ k: "v", t: "Valeur", f: (i) => nf(i.valeur, 2) }, { k: "var", t: "Variation", f: (i) => <Var v={i.variation} /> }]} />;
+    contenu = (
+      <>
+        <Liste titre={`Indices (${d.indices.length})`} lignes={d.indices} onOpen={onOpen}
+          colonnes={[{ k: "v", t: "Valeur", f: (i) => nf(i.valeur, 2) }, { k: "var", t: "Variation", f: (i) => <Var v={i.variation} /> }]} />
+        {d.indices_arretes?.length > 0 && (
+          <>
+            <Liste titre={`Anciens indices, arrêtés (${d.indices_arretes.length})`} lignes={d.indices_arretes} onOpen={onOpen}
+              colonnes={[{ k: "v", t: "Dernière valeur", f: (i) => nf(i.valeur, 2) }, { k: "d", t: "Dernière séance", f: (i) => i.derniere_seance.split("-").reverse().join("/") }]} />
+            <p className="muted small">Ces indices ne sont plus publiés : leur historique s'arrête à la date indiquée.</p>
+          </>
+        )}
+      </>
+    );
   } else if (vue === "capi") {
     contenu = (
       <>

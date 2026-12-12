@@ -26,9 +26,12 @@ export default function Seance({ ticker }) {
   const last = pts[pts.length - 1], first = pts[0];
   const hh = (t) => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   const up = last.last >= first.last;
+  const jour = new Date(`${d.date}T00:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+  const ancien = d.date < new Date().toISOString().slice(0, 10);   // les points ne sont pas d'aujourd'hui : le titre n'a pas encore coté (ou le relevé ne tourne pas)
   return (
     <div className="seance">
-      <h3>Évolution en séance <small className="muted">{new Date(`${d.date}T00:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</small></h3>
+      <h3>{ancien ? "Dernière séance en direct" : "Évolution en séance"} <small className="muted">{jour}</small></h3>
+      {ancien && <p className="badge-warn">Aucune cotation enregistrée aujourd'hui pour ce titre : le graphique montre la séance du {jour}.</p>}
       <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label="Cours pendant la séance">
         {[lo, (lo + hi) / 2, hi].map((k) => (
           <g key={k}><line x1={P.l} x2={W - P.r} y1={y(k)} y2={y(k)} className="grid" /><text x={P.l - 8} y={y(k) + 4} textAnchor="end" className="axis">{f(k, 0)}</text></g>

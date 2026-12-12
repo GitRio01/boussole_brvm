@@ -83,3 +83,19 @@ def test_cone_refuse_sans_historique():
     from app.ml.canal import cone
     d, v = serie(n=80)
     assert cone(d, v, (60,)) == []
+
+
+def test_zone_canal_parts_reste_et_depuis():
+    import numpy as np, pandas as pd
+    from app.ml.canal import zone_canal
+    n = 800
+    dates = pd.bdate_range("2020-01-01", periods=n)
+    rng = np.random.default_rng(0)
+    base = 100 * np.exp(0.0004 * np.arange(n) + rng.normal(0, 0.01, n))
+    r = zone_canal(dates, base)
+    assert r and abs(sum(r["parts"]) - 100) < 1e-6 and 0 <= r["zone"] <= 5 and r["depuis"] >= 1
+    assert all(x is None or 0 <= x <= 100 for x in r["reste"])
+    haut = base.copy(); haut[-1] = r["droite"] * np.exp(3 * r["sigma"])             # dernier cours à +3σ : zone 5, depuis 1 séance
+    h = zone_canal(dates, haut)
+    assert h["zone"] == 5 and h["depuis"] == 1
+    assert zone_canal(dates[:30], base[:30]) is None

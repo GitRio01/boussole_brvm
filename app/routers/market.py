@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.features.alternative import EXCLUS_DOCS
+from app.ml.canal import zone_canal
 from app.ml.predict import RECENT_DAYS, WIDEN_AFTER_DOCUMENT
 from app.models import CorporateAction, Document, FinancialStatement, Instrument, MarketPrice
 from app.pipeline.adjust import adjust_for_splits
@@ -27,6 +28,40 @@ AG_TYPES = ("convocations_ag", "projets_resolution")
 def _daily_vol(closes: np.ndarray, n: int) -> float | None:
     r = np.diff(np.log(closes[closes > 0]))[-n:]
     return float(np.std(r, ddof=1) * 100) if len(r) >= max(10, n // 2) else None
+
+
+_ZONES: dict = {}
+MIN_SEANCES_CANAL = 750          # même minimum que la page Canal d'un titre : sinon la droite n'est pas fiable
+
+
+@router.get("/market/canal")
+def market_canal(db: Session = Depends(get_db)):
+    """Zone de chaque action dans son canal de régression (z en σ, retour depuis ±2σ) : une seule requête pour tout le marché.
+    Calculé une fois par état de la base ; le front recalcule z avec le cours en direct grâce à `droite` et `sigma`."""
+    last_day = db.scalar(select(func.max(MarketPrice.session_date)))
+    if last_day is None:
+        return []
+    cle = (last_day, db.scalar(select(func.count()).select_from(MarketPrice)))
+    if _ZONES.get("cle") == cle:
+        return _ZONES["data"]
+    rows = db.execute(select(Instrument.ticker, Instrument.id, MarketPrice.session_date, MarketPrice.close)
+                      .join(MarketPrice, MarketPrice.instrument_id == Instrument.id)
+                      .where(Instrument.instrument_type == "action", MarketPrice.close > 0)
+                      .order_by(Instrument.ticker, MarketPrice.session_date)).all()
+    frame = pd.DataFrame(rows, columns=["ticker", "iid", "session_date", "close"])
+    actions: dict[int, list] = {}
+    for a in db.scalars(select(CorporateAction).where(CorporateAction.kind == "split")):
+        actions.setdefault(a.instrument_id, []).append((a.action_date, a.ratio))
+    out = []
+    for ticker, g in frame.groupby("ticker"):
+        if len(g) < MIN_SEANCES_CANAL:
+            continue
+        g = adjust_for_splits(g.reset_index(drop=True), actions.get(int(g["iid"].iloc[0]), []))
+        res = zone_canal(g["session_date"], g["close"].to_numpy(dtype=float))
+        if res:
+            out.append({"ticker": ticker, **res})
+    _ZONES["cle"], _ZONES["data"] = cle, out
+    return out
 
 
 @router.get("/market", response_model=list[MarketRow])
@@ -85,7 +120,7 @@ def market_resume(db: Session = Depends(get_db)):
     (cours × nombre de titres déduit de résultat net / BNPA) et ne couvre que les sociétés dont les chiffres sont en base."""
     last_day = db.scalar(select(func.max(MarketPrice.session_date)))
     if last_day is None:
-        return {"date": None, "valeur_transactions": None, "capitalisation_actions": None, "indices": [], "titres": []}
+        return {"date": None, "valeur_transactions": None, "capitalisation_actions": None, "indices": [], "indices_arretes": [], "titres": []}
     prev_day = db.scalar(select(func.max(MarketPrice.session_date)).where(MarketPrice.session_date < last_day))
     rows = db.execute(select(Instrument.ticker, Instrument.code, Instrument.name, Instrument.instrument_type, MarketPrice.close, MarketPrice.variation,
                              MarketPrice.volume, MarketPrice.session_date)
@@ -118,9 +153,18 @@ def market_resume(db: Session = Depends(get_db)):
     cap_totale = sum(x["capitalisation"] for x in titres if x["capitalisation"])
     ordre = {"BRVMC": 0, "BRVM30": 1, "BRVMPR": 2}
     indices.sort(key=lambda i: (ordre.get(i["ticker"], 9), i["ticker"]))
+    # Indices sans séance à la dernière date (anciens indices sectoriels arrêtés fin 2025...) : dernière valeur connue, présentés à part.
+    actifs = {i["ticker"] for i in indices}
+    dern = (select(MarketPrice.instrument_id, func.max(MarketPrice.session_date).label("d")).group_by(MarketPrice.instrument_id).subquery())
+    arretes = [{"ticker": t, "code": code, "nom": name, "valeur": float(close), "variation": None, "derniere_seance": d.isoformat()}
+               for t, code, name, close, d in db.execute(
+                   select(Instrument.ticker, Instrument.code, Instrument.name, MarketPrice.close, MarketPrice.session_date)
+                   .join(dern, dern.c.instrument_id == Instrument.id)
+                   .join(MarketPrice, (MarketPrice.instrument_id == Instrument.id) & (MarketPrice.session_date == dern.c.d))
+                   .where(Instrument.instrument_type == "indice").order_by(Instrument.ticker)).all() if t not in actifs]
     return {"date": last_day.isoformat(), "valeur_transactions": sum(x["valeur"] for x in titres),
             "capitalisation_actions": {"montant": cap_totale or None, "nb_societes": sum(1 for x in titres if x["capitalisation"]), "nb_total": len(titres)},
-            "indices": indices, "titres": titres,
+            "indices": indices, "indices_arretes": arretes, "titres": titres,
             "note": "Valeur des transactions estimée (volume × cours de clôture, sans les blocs). Capitalisation estimée d'après le nombre de titres déduit de "
                     "résultat net / BNPA, pour les sociétés dont les chiffres sont en base : elle est inférieure à la capitalisation officielle."}
 

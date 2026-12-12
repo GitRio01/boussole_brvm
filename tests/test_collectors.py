@@ -549,3 +549,20 @@ def test_collect_prices_reprend_apres_coupure_de_connexion(db, monkeypatch):
     monkeypatch.setattr(prices, "_un_titre", faux)
     b = prices.collect_prices(db, None, pause=0)
     assert appels == {"AAAA.CI": 2, "BBBB.CI": 3} and b["ajoutes"] == 1 and b["titres"] == 1 and b["echecs"] == ["BBBB.CI"]
+
+
+def test_prices_ligne_en_direct_remplacee_par_la_collecte_officielle(db, monkeypatch):
+    """Une séance écrite par le direct (sika_live) est provisoire : la collecte officielle la remplace, elle ne reste pas à vie."""
+    from app.collectors import prices
+    from app.models import MarketPrice
+    inst = _seed(db)                                # 100 le 18/11 (source « seed »)
+    jour = datetime(2026, 11, 19).date()
+    db.add(MarketPrice(instrument_id=inst.id, session_date=jour, open=100, high=101, low=100, close=101.0, volume=5, source="sika_live"))
+    db.commit()
+    sika = _sika_df([("2026-11-18", 100, 100, 100, 100, 10), ("2026-11-19", 100, 103, 99, 102, 50), ("2026-11-20", 102, 104, 101, 103, 60)])
+    monkeypatch.setattr(prices, "get_full_history", lambda *a, **k: sika)
+    monkeypatch.setattr(prices, "sika_ticker_for", lambda t: "SNTS.sn")
+    b = prices.collect_prices(db, None, today=datetime(2026, 11, 21).date())
+    assert b["ajoutes"] == 2
+    ligne = db.scalar(select(MarketPrice).where(MarketPrice.session_date == jour))
+    assert ligne.source == "sika_api" and ligne.close == 102.0 and ligne.volume == 50

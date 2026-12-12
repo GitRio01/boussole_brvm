@@ -207,3 +207,38 @@ def meilleure_methode(bt: dict) -> tuple[str, float | None]:
         return "volatilite", None
     m = min(scores, key=lambda k: abs(scores[k] - 0.80))
     return m, scores[m]
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# Zone actuelle dans le canal et temps que le titre y passe (pastille de couleur des tableaux Marché / Tableau de bord)
+# --------------------------------------------------------------------------------------------------------------------
+BORNES_ZONES = (-2.0, -1.0, 0.0, 1.0, 2.0)      # 6 zones : < −2σ, −2σ à −1σ, −1σ à 0, 0 à +1σ, +1σ à +2σ, > +2σ
+HORIZON_SEJOUR = 5                              # « il y reste » = encore dans la même zone 5 séances plus tard
+MIN_ZONE = 20                                   # en dessous de 20 occurrences, la probabilité de rester n'est pas estimée
+
+
+def zone_canal(dates, valeurs) -> dict | None:
+    """Zone actuelle du cours dans le canal de régression log-linéaire de TOUT l'historique, et temps que le titre passe dans chaque zone.
+
+    `parts` : part des séances passées dans chacune des 6 zones (%) ; `reste` : probabilité d'être encore dans la même zone `HORIZON_SEJOUR`
+    séances plus tard (None si trop peu d'occurrences) ; `depuis` : nb de séances consécutives dans la zone actuelle ; `zone` : indice 0..5.
+    `droite` et `sigma` permettent de recalculer la zone avec un cours en direct : z = ln(prix / droite) / σ. Description, pas une prévision."""
+    d = pd.DatetimeIndex(pd.to_datetime(dates))
+    v = np.asarray(valeurs, float)
+    if len(v) < MIN_POINTS or (v <= 0).any():
+        return None
+    t = (d - d[0]).days.to_numpy() / JOURS_AN
+    b, a, sigma, r2 = _ajuste(t, np.log(v))
+    if sigma <= 0:
+        return None
+    z = (np.log(v) - (a + b * t)) / sigma
+    zi = np.digitize(z, BORNES_ZONES)
+    parts = (np.bincount(zi, minlength=6) / len(zi) * 100).tolist()
+    reste = []
+    for k in range(6):
+        origine = zi[:-HORIZON_SEJOUR] == k
+        reste.append(float(np.mean(zi[HORIZON_SEJOUR:][origine] == k) * 100) if origine.sum() >= MIN_ZONE else None)
+    depuis = int(np.argmax(zi[::-1] != zi[-1])) if (zi != zi[-1]).any() else len(zi)
+    return {"z": float(z[-1]), "zone": int(zi[-1]), "depuis": depuis, "parts": parts, "reste": reste,
+            "droite": float(np.exp(a + b * t[-1])), "sigma": float(sigma), "pente_pct_an": float(np.expm1(b) * 100),
+            "r2": float(r2), "n": int(len(v)), "date": d[-1].date().isoformat()}

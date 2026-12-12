@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 from app import database
 from app.config import settings, setup_logging
 from app.models import Instrument, MarketPrice, NewsArticle
-from app.routers import analyse, bonds, canal, fundamentals, insights, intraday, market, news, predictions, sectors, sgi, signaux, simulation, stocks
+from app.routers import analyse, bonds, canal, dividendes, fundamentals, insights, intraday, market, news, predictions, sectors, sgi, signaux, simulation, stocks
 
 
 @asynccontextmanager
@@ -32,6 +32,7 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list,
                    allow_methods=["GET"], allow_headers=["*"])
 app.include_router(stocks.router)
 app.include_router(canal.router)
+app.include_router(dividendes.router)
 app.include_router(analyse.router)
 app.include_router(news.router)
 app.include_router(predictions.router)

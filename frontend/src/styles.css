@@ -707,3 +707,133 @@ table.mk-table tbody tr:last-child td { border-bottom: 1px solid var(--line); }
 .art-cta-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .art-cta-actions .btn { cursor: pointer; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
 .art-cta-actions .btn.ghost { background: transparent; color: var(--accent); }
+
+/* Fiche d'un titre : les onglets sous le graphique, dans un bloc à bandeau vert comme les tableaux du Marché */
+.stk-card { margin-top: 24px; }
+.tabs2.stk-tabs { margin: 0; padding: 0 12px; gap: 2px; background: var(--side); border-bottom: 0; align-items: flex-end; }
+.tabs2.stk-tabs button { color: #CFE3D8; padding: 14px 16px; margin: 0; border-bottom: 3px solid transparent; font-weight: 600; }
+.tabs2.stk-tabs button:hover { color: #fff; }
+.tabs2.stk-tabs button.on { color: #fff; border-bottom-color: var(--amber); }
+.stk-body { padding: 20px 22px 24px; }
+.stk-body > h3:first-child { margin-top: 0; }
+/* onglets de la fiche : répartis sur toute la largeur du bandeau, texte centré */
+.tabs2.stk-tabs { justify-content: center; align-items: stretch; padding: 0; gap: 0; }
+.tabs2.stk-tabs button { flex: 1 1 0; min-width: max-content; display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px 14px; border-bottom-width: 4px; }
+@media (max-width: 700px) { .tabs2.stk-tabs button { flex: 1 1 auto; padding: 12px 10px; font-size: 14px; } }
+/* contenu des onglets : titres et textes centrés, listes et tableaux restent lisibles (alignés à gauche, dans un bloc centré) */
+.stk-body { text-align: center; }
+.stk-body h3 { text-align: center; }
+.stk-body p, .stk-body .muted, .stk-body .limits { margin-left: auto; margin-right: auto; max-width: 78ch; }
+.stk-body .kpi3 { justify-items: center; text-align: center; }
+.stk-body .kpi3 > div { align-items: center; text-align: center; }
+.stk-body .list, .stk-body table, .stk-body .scroll { text-align: left; margin-left: auto; margin-right: auto; }
+.stk-body .list { max-width: 860px; }
+/* tuiles de chiffres des onglets : elles se partagent toute la largeur (plus de colonne vide à droite) et leur texte est centré */
+.stk-body .kpis, .stk-body .sy-tuiles { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.stk-body .sy-perf, .stk-body .sy-fond { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.stk-body .kpi, .stk-body .sy-tuile, .stk-body .sy-perf > div, .stk-body .sy-fond > div { align-items: center; justify-content: center; text-align: center; }
+.stk-body .kpi { padding: 14px 16px; }
+/* onglets de la fiche en boutons : pastilles dans le bandeau vert, l'onglet actif est plein (comme le menu de gauche) */
+.tabs2.stk-tabs { gap: 10px; padding: 12px 16px; justify-content: center; align-items: center; }
+.tabs2.stk-tabs button { flex: 0 1 auto; min-width: 0; margin: 0; padding: 10px 22px; border: 1.5px solid rgba(255, 255, 255, .30); border-radius: 999px; background: rgba(255, 255, 255, .08); color: #E3EFE8; font-weight: 600; transition: background .15s, color .15s, border-color .15s; }
+.tabs2.stk-tabs button:hover { background: rgba(255, 255, 255, .18); color: #fff; border-color: rgba(255, 255, 255, .55); }
+.tabs2.stk-tabs button.on { background: #E8F1EC; border-color: #E8F1EC; color: var(--accent-dark); box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+.tabs2.stk-tabs button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+@media (max-width: 700px) { .tabs2.stk-tabs { gap: 8px; padding: 10px; } .tabs2.stk-tabs button { padding: 8px 14px; font-size: 14px; } }
+
+/* Zone dans le canal de régression (Marché / Tableau de bord) : la couleur = part des séances passées dans la zone actuelle (vert = zone où le titre séjourne le plus) */
+.zc { display: inline-block; min-width: 52px; text-align: center; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; font-style: normal; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.zc-v2 { background: #0B6B4E; color: #fff; } .zc-v1 { background: #BFE3D1; color: #0B4A35; } .zc-n { background: #E6E5DF; color: #3F4642; } .zc-r { background: #F6C9BC; color: #7A2410; }
+.zc-cell { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; } .zc-nom { color: var(--muted, #6b726e); font-size: 11.5px; }
+.zc-flag { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; border: 1.5px solid currentColor; }
+.zc-new { color: #9A3A08; background: #FBE8DC; }
+.zc-td { text-align: center; }
+.zc-legende { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 12.5px; margin: 10px 0; padding: 10px 12px; background: #F4F3EE; border-radius: 8px; }
+.zc-legende .zc-item { display: inline-flex; align-items: center; gap: 6px; } .zc-legende small { flex-basis: 100%; }
+.zc-alertes { flex-basis: 100%; } .zc-alertes .chips { margin: 4px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .zc-alertes .chip .zc { min-width: 0; padding: 1px 6px; margin-left: 4px; }
+
+/* Menu latéral en groupes (Marché / Analyse / Outils / Aide) */
+.sb-nav { gap: 14px; } .sb-group { display: flex; flex-direction: column; gap: 4px; }
+.sb-group-t { padding: 0 14px 2px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8FB5A5; }
+@media (max-width: 900px) { .sb-group-t { display: none; } .sb-group { flex-direction: row; } .sb-nav { gap: 4px; } }
+
+/* Onglets de la fiche titre : boutons compacts, les 6 tiennent sur une ligne (défilement horizontal si l'écran est très étroit) */
+.tabs2.stk-tabs { gap: 6px; padding: 10px 12px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.tabs2.stk-tabs button { padding: 6px 13px; font-size: 13.5px; line-height: 1.2; white-space: nowrap; flex: 0 0 auto; }
+@media (max-width: 700px) { .tabs2.stk-tabs { justify-content: flex-start; } .tabs2.stk-tabs button { padding: 6px 11px; font-size: 13px; } }
+
+/* Page Dividendes : ligne du titre affiché */
+tr.click.on td { background: #EEF3FB; }
+
+/* Page Dividendes : barre de recherche en haut, qui reste visible quand on fait défiler */
+.div-recherche { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 10px 0; background: var(--bg, #F7F6F1); }
+.div-recherche select { flex: 0 1 460px; min-width: 240px; padding: 9px 12px; border-radius: 10px; border: 1px solid #cfcfc6; background: #fff; font-size: 14.5px; }
+.div-detail { scroll-margin-top: 72px; }
+.div-table th button.link { color: inherit; font: inherit; font-weight: 600; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+
+/* Page Dividendes : filtres du calendrier */
+.div-filtres { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.div-filtres input[type="search"], .div-filtres select { padding: 8px 11px; border-radius: 10px; border: 1px solid #cfcfc6; background: #fff; font-size: 14px; }
+.div-filtres input[type="search"] { flex: 1 1 220px; min-width: 180px; }
+
+/* ===== Une seule couleur sombre par bloc =====
+   Quand une carte a déjà son bandeau vert foncé (titre ambre), les en-têtes des tableaux qu'elle contient passent en vert clair avec
+   texte vert foncé : fini les deux bandeaux sombres superposés. Un tableau hors carte à bandeau (ex. écran Marché) garde son en-tête sombre. */
+:is(.card:has(> .card-head:first-child), .card:has(> h3:first-child), .card:has(> .sim-head:first-child),
+    .card:has(> header:first-child), .card:has(> div:first-child > .card-title), .al-carte) table thead th {
+  background: var(--accent-soft); color: var(--accent-dark); border-bottom: 1px solid var(--line); border-radius: 0;
+}
+:is(.card:has(> .card-head:first-child), .card:has(> h3:first-child), .card:has(> .sim-head:first-child),
+    .card:has(> header:first-child), .card:has(> div:first-child > .card-title), .al-carte) table thead th:first-child { color: var(--accent-dark); }
+:is(.card:has(> .card-head:first-child), .card:has(> h3:first-child), .card:has(> .sim-head:first-child),
+    .card:has(> header:first-child), .card:has(> div:first-child > .card-title), .al-carte) table thead th small,
+:is(.card:has(> .card-head:first-child), .card:has(> h3:first-child), .card:has(> .sim-head:first-child),
+    .card:has(> header:first-child), .card:has(> div:first-child > .card-title), .al-carte) table thead th .muted { color: var(--muted); }
+:is(.card:has(> .card-head:first-child), .card:has(> h3:first-child), .card:has(> .sim-head:first-child),
+    .card:has(> header:first-child), .card:has(> div:first-child > .card-title), .al-carte) table thead th button { color: inherit; }
+
+/* Onglets de page (Marché : Actions / Obligations ; Dividendes : Calendrier / Historique) : vrais boutons, l'actif est plein comme le menu de gauche */
+.tabs2.hub { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; border-bottom: 0; }
+.tabs2.hub button { margin: 0; padding: 8px 18px; border: 1px solid var(--accent-dark); border-radius: 999px; background: #fff; color: var(--accent-dark);
+  font-weight: 600; font-size: 14px; line-height: 1.2; cursor: pointer; transition: background .15s, color .15s; }
+.tabs2.hub button:hover { background: var(--accent-soft); color: var(--accent-dark); }
+.tabs2.hub button.on { background: var(--accent-dark); color: #fff; border-color: var(--accent-dark); border-bottom-color: var(--accent-dark); }
+.tabs2.hub button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+/* ===== Navigation horizontale en haut, avec sous-menus déroulants (remplace le menu latéral) ===== */
+.topnav-layout { flex-direction: column; }
+.topnav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 28px; min-height: 60px; padding: 0 28px; background: var(--side); box-shadow: 0 2px 10px rgba(0, 0, 0, .12); }
+.tn-brand { display: flex; align-items: center; gap: 10px; background: none; border: 0; cursor: pointer; padding: 0; font: inherit; }
+.tn-menu { display: flex; align-items: stretch; align-self: stretch; gap: 4px; }
+.tn-group { position: relative; display: flex; align-items: center; }
+.tn-top { display: flex; align-items: center; gap: 6px; font: inherit; font-weight: 600; font-size: 15px; color: #E3EEE9; background: none; border: 0; border-radius: 10px; padding: 9px 14px; cursor: pointer; }
+.tn-top:hover, .tn-group.open .tn-top { background: #14503D; color: #fff; }
+.tn-group.actif .tn-top { color: var(--amber); }
+.tn-caret { font-size: 11px; opacity: .8; transition: transform .15s; }
+.tn-group.open .tn-caret { transform: rotate(180deg); }
+.tn-top:focus-visible, .tn-brand:focus-visible, .tn-drop button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.tn-drop { display: none; position: absolute; top: 100%; left: 0; min-width: 250px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 0 0 14px 14px; box-shadow: 0 14px 30px rgba(11, 61, 46, .18); }
+.tn-group.open .tn-drop { display: block; }
+.tn-drop button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--fg); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer; }
+.tn-drop button:hover { background: var(--accent-soft); color: var(--accent-dark); }
+.tn-drop button.on { background: var(--accent-dark); color: #fff; font-weight: 600; }
+.tn-info { margin-left: auto; color: rgba(255, 255, 255, .72); font-size: 13px; white-space: nowrap; }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
+.crumbs .link { padding: 0; background: none; border: 0; font: inherit; cursor: pointer; color: var(--accent-dark); text-decoration: underline; }
+.crumbs strong { color: var(--fg); }
+.crumbs-date { margin-left: auto; }
+.sb-note.foot { margin: 8px 32px 28px; background: var(--side); border-radius: 12px; }
+.topnav-layout .div-recherche { top: 60px; }
+.topnav-layout .div-detail { scroll-margin-top: 140px; }
+@media (max-width: 900px) { .topnav { flex-wrap: wrap; padding: 8px 14px; gap: 6px 14px; } .tn-info { display: none; } .tn-menu { flex-wrap: wrap; } .tn-drop { position: fixed; left: 10px; right: 10px; top: auto; } }
+@media print { .topnav, .sb-note.foot { display: none !important; } }
+
+/* Menu latéral : le titre d'un groupe (noeud parent) est plus foncé que ses pages (constituants) */
+.sb-group-t { background: #06291F; color: #F2C77A; padding: 9px 14px; margin: 0 0 4px; border-radius: 9px; font-size: 11.5px; letter-spacing: .09em; box-shadow: inset 3px 0 0 var(--amber); }
+.sb-nav { gap: 16px; }
+
+/* Menu latéral : titres de groupe en blanc, pages en teinte plus pâle (l'élément survolé ou actif reste bien lisible) */
+.sb-group-t { color: #FFFFFF; }
+.sb-nav button { color: #A9C2B8; }
+.sb-nav button:hover { color: #FFFFFF; }
+.sb-nav button.on { color: #0B3D2E; }

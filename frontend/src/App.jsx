@@ -7,6 +7,7 @@ import { Flag, TickerLogo } from "./Logo.jsx";
 import { useLoad } from "./useLoad.js";
 import { overlayLive, useLive, withLiveBar } from "./useLive.js";
 import Seance from "./Seance.jsx";
+import { LegendeZones, Pastille, useZones } from "./ZoneCanal.jsx";
 import Analyse from "./Analyse.jsx";
 import Obligations from "./Obligations.jsx";
 import Alertes from "./Alertes.jsx";
@@ -14,6 +15,7 @@ import Synthese from "./Synthese.jsx";
 import Fundamentals from "./Fundamentals.jsx";
 import PriceChart, { EVENT_STYLE } from "./PriceChart.jsx";
 import Technical from "./Technical.jsx";
+import Dividendes from "./Dividendes.jsx";
 import Sectors from "./Sectors.jsx";
 import Sgi from "./Sgi.jsx";
 import Simulation from "./Simulation.jsx";
@@ -27,7 +29,7 @@ const TYPES = { convocations_ag: "Convocation d'AG", projets_resolution: "Projet
   changements_dirigeants: "Changement de dirigeants", communique_societe: "Communiqué", communiques_emetteurs: "Communiqué",
   avis: "Avis" };
 const HORIZONS = [1, 5, 10, 20, 40, 60];
-const TABS = [["synthese", "Synthèse"], ["prevision", "Prévision"], ["technique", "Analyse technique"], ["fondamental", "Analyse fondamentale"], ["publications", "Publications"]];
+const TABS = [["synthese", "Synthèse"], ["prevision", "Prévision"], ["technique", "Analyse technique"], ["fondamental", "Analyse fondamentale"], ["statistiques", "Statistiques et canal"], ["publications", "Publications"]];
 
 /** Prévision à 5 séances (modèle entraîné, repli sur le scénario si aucun modèle) ; scénario de risque au-delà. */
 const loadForecast = (t, horizon) => (horizon === 5
@@ -78,10 +80,12 @@ function ForecastText({ f, horizon }) {
 /** Taille du titre selon la longueur du nom : un nom long reste sur la même ligne, au même emplacement. */
 const nameSize = (n) => (!n || n.length <= 22 ? "" : n.length <= 34 ? "m" : n.length <= 48 ? "s" : "xs");
 
-function Stock({ stock, onBack }) {
+function Stock({ stock, onBack, tab: tabProp, onTab }) {
   const t = stock.ticker;
   const [horizon, setHorizon] = useState(5);
-  const [tab, setTab] = useState("synthese");
+  const [tabLocal, setTabLocal] = useState("synthese");
+  const tab = TABS.some(([k]) => k === tabProp) ? tabProp : tabLocal;          // l'onglet est dans l'adresse (#/titre/SNTS.SN/technique)
+  const setTab = (k) => { setTabLocal(k); onTab?.(k); };
   const hist = useLoad(() => api.history(t), [t]);
   const fc = useLoad(() => loadForecast(t, horizon), [t, horizon]);
   const events = useLoad(() => api.events(t, 1600).catch(() => []), [t]);
@@ -112,12 +116,22 @@ function Stock({ stock, onBack }) {
           <button className="ghost" onClick={printPage}>Imprimer / PDF</button>
         </span>
       </header>
-      <div className="tabs2 noprint" role="tablist">
-        {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}
-      </div>
       {fc.data?.interval_widened && (
         <p className="badge-warn">Marge élargie : {fc.data.recent_documents} publication(s) récente(s) de la société</p>
       )}
+      {hist.loading ? <p className="muted">Chargement…</p> : hist.error ? <p className="muted">Historique indisponible : {hist.error.message}</p>
+        : <PriceChart history={histLive} forecast={fc.data} events={events.data || []} horizon={horizon} onHorizon={setHorizon} horizons={HORIZONS} />}
+      <Seance ticker={t} />
+      {kinds.length > 0 && (
+        <p className="legend">{kinds.map((k) => (
+          <span key={k}><i style={{ background: EVENT_STYLE[k]?.color, transform: "none", borderRadius: "50%" }} />{EVENT_STYLE[k]?.label || k}</span>
+        ))}<span className="muted">repères : passer la souris sur la séance pour lire l'intitulé</span></p>
+      )}
+      <div className="card flush stk-card">
+      <div className="tabs2 stk-tabs noprint" role="tablist">
+        {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>)}
+      </div>
+        <div className="stk-body">
       {tab === "synthese" && <Synthese ticker={t} />}
       {tab === "prevision" && (
         <>
@@ -142,6 +156,7 @@ function Stock({ stock, onBack }) {
       )}
       {tab === "technique" && <><h3>Analyse technique</h3>{hist.data ? <Technical history={hist.data} /> : <p className="muted">Chargement…</p>}</>}
       {tab === "fondamental" && <><h3>Analyse fondamentale</h3><Fundamentals ticker={t} /></>}
+      {tab === "statistiques" && <Analyse ticker={t} name={stock.name} />}
       {tab === "publications" && (
         <>
           <h3>Publications récentes (30 jours)</h3>
@@ -167,14 +182,8 @@ function Stock({ stock, onBack }) {
           )}
         </>
       )}
-      {hist.loading ? <p className="muted">Chargement…</p> : hist.error ? <p className="muted">Historique indisponible : {hist.error.message}</p>
-        : <PriceChart history={histLive} forecast={fc.data} events={events.data || []} horizon={horizon} onHorizon={setHorizon} horizons={HORIZONS} />}
-      <Seance ticker={t} />
-      {kinds.length > 0 && (
-        <p className="legend">{kinds.map((k) => (
-          <span key={k}><i style={{ background: EVENT_STYLE[k]?.color, transform: "none", borderRadius: "50%" }} />{EVENT_STYLE[k]?.label || k}</span>
-        ))}<span className="muted">repères : passer la souris sur la séance pour lire l'intitulé</span></p>
-      )}
+        </div>
+      </div>
     </section>
   );
 }
@@ -195,7 +204,8 @@ function MarketHub({ children }) {
   );
 }
 
-function Market({ rows: base, funds, loading, error, onOpen }) {
+function Market({ rows: brut, funds, loading, error, onOpen }) {
+  const base = useZones(brut);                       // + zone dans le canal de régression (zc, zcz) de chaque action
   const rows = useMemo(() => (base || []).map((r) => ({ ...r, per: funds?.[r.ticker]?.per ?? null, dividend_yield: funds?.[r.ticker]?.dividend_yield ?? null,
     roe: funds?.[r.ticker]?.roe ?? null, debt_to_equity: funds?.[r.ticker]?.debt_to_equity ?? null })), [base, funds]);
   const [type, setType] = useState("tous");
@@ -240,6 +250,7 @@ function Market({ rows: base, funds, loading, error, onOpen }) {
                    options={[{ value: "tous", label: "Tous" }, { value: "action", label: "Actions" }, { value: "indice", label: "Indices" }]} />
         <label className="check"><input type="checkbox" checked={onlyWidened} onChange={(e) => setOnlyWidened(e.target.checked)} /> Marge élargie seulement</label>
       </div>
+      <LegendeZones rows={list} onOpen={onOpen} />
       {enSeance && <p className="live-note"><span className="live-dot" /> Séance en cours : cours en direct, mis à jour toutes les 30 secondes.</p>}
       <div className="scroll">
         <table className="mk-table">
@@ -247,7 +258,7 @@ function Market({ rows: base, funds, loading, error, onOpen }) {
             {th("ticker", "Titre", undefined, true)}
             {th("previous_close", "Veille", "Cours de veille : dernière clôture du titre avant la séance")}
             {th("open", "Ouverture", "Cours d'ouverture de la dernière séance")}{th("low", "Bas", "Cours le plus bas de la dernière séance")}{th("high", "Haut", "Cours le plus haut de la dernière séance")}
-            {th("last_close", enSeance ? "Dernier" : "Clôture", enSeance ? "Dernier cours de la séance en cours (mis à jour toutes les 30 secondes)" : "Cours de clôture de la dernière séance")}{th("variation", "Var. jour")}
+            {th("last_close", enSeance ? "Dernier" : "Clôture", enSeance ? "Dernier cours de la séance en cours (mis à jour toutes les 30 secondes)" : "Cours de clôture de la dernière séance")}{th("variation", "Var. jour")}{th("zcz", "Zone canal", "Part des séances que le titre a passées dans la zone où il est aujourd'hui (zones = écart à la droite de régression). Vert : il y séjourne souvent. ⚑ : vient d'atteindre une zone habituelle.")}
             {th("vol_20", "Volat. 20 j", "Écart-type des rendements quotidiens, 20 dernières séances")}
             {th("vol_60", "Volat. 60 j", "Écart-type des rendements quotidiens, 60 dernières séances")}
             {th("per", "PER", "Cours / BNPA du dernier exercice")}{th("dividend_yield", "Rendement", "Dernier dividende / cours")}
@@ -266,6 +277,7 @@ function Market({ rows: base, funds, loading, error, onOpen }) {
                 <td className="num">{r.high == null ? "—" : fmt(r.high, 2)}</td>
                 <td key={`c-${r.ticker}-${r.last_close}`} className={`num ${flash[r.ticker] || ""}`}><strong>{fmt(r.last_close, 2)}</strong></td>
                 <td key={`v-${r.ticker}-${r.variation}`} className={`num ${r.variation > 0 ? "up" : r.variation < 0 ? "down" : ""} ${flash[r.ticker] || ""}`}>{pct(r.variation)}</td>
+                <td className="zc-td"><Pastille zc={r.zc} /></td>
                 <td className="num">{r.vol_20 == null ? "—" : `${fmt(r.vol_20, 2)} %`}</td>
                 <td className="num">{r.vol_60 == null ? "—" : `${fmt(r.vol_60, 2)} %`}</td>
                 <td className="num">{r.per == null ? "—" : fmt(r.per, 1)}</td>
@@ -320,6 +332,7 @@ const ICON = {
   alertes: <><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z" /><path d="M10 21a2 2 0 0 0 4 0" /></>,
   titre: <><path d="M3 17l5-5 4 3 9-9" /><path d="M3 21h18" /></>,
   actus: <path d="M4 5h16v11H9l-5 4z" />,
+  dividendes: <><circle cx="12" cy="12" r="9" /><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.6-1.2-1.6 0-2.7.8-2.7 2s1 1.7 2.8 2.1c1.8.4 2.8.9 2.8 2.1s-1.1 2-2.8 2c-1.2 0-2.3-.5-2.9-1.4M12 6.5V8m0 8v1.5" /></>,
   secteurs: <><path d="M12 3v9h9" /><path d="M20.5 15A9 9 0 1 1 9 3.5" /></>,
   simulation: <><path d="M3 7h18v13H3z" /><path d="M8 7V4h8v3" /></>,
   sgi: <><path d="M4 21V9l8-5 8 5v12" /><path d="M9 21v-6h6v6" /></>,
@@ -329,14 +342,20 @@ const ICON = {
   lexique: <><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 21V5M9 7h6" /></>,
   apropos: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>,
 };
-const PAGES = ["accueil", "marche", "alertes", "titre", "analyse", "actus", "secteurs", "simulation", "sgi", "acteurs", "bilan", "lexique", "apropos"];
-function lireHash() {       // "#/titre/SNTS.SN" -> { view: "titre", ticker: "SNTS.SN" }
-  const [v, t] = (window.location.hash || "").replace(/^#\/?/, "").split("/");
-  return { view: PAGES.includes(v) ? v : "accueil", ticker: t ? decodeURIComponent(t) : null };
+const PAGES = ["accueil", "marche", "alertes", "titre", "analyse", "actus", "secteurs", "dividendes", "simulation", "sgi", "acteurs", "bilan", "lexique", "apropos"];
+function lireHash() {       // "#/titre/SNTS.SN/technique" -> { view: "titre", ticker: "SNTS.SN", tab: "technique" } ; l'ancienne page « analyse » devient un onglet de la fiche titre
+  const [v, t, tab] = (window.location.hash || "").replace(/^#\/?/, "").split("/");
+  const view = PAGES.includes(v) ? v : "accueil";
+  return { view: view === "analyse" ? "titre" : view, ticker: t ? decodeURIComponent(t) : null, tab: view === "analyse" ? "statistiques" : tab || null };
 }
-const RUBRIQUES = { accueil: "Marché", marche: "Marché", alertes: "Marché", titre: "Analyse", analyse: "Analyse", actus: "Analyse", secteurs: "Analyse", simulation: "Outils", sgi: "Outils", acteurs: "Outils", bilan: "Outils", lexique: "Aide", apropos: "Aide" };
-const NAV = [["accueil", "Tableau de bord"], ["marche", "Marché"], ["alertes", "Alertes"], ["titre", "Prévisions"], ["analyse", "Analyse"], ["actus", "Actualités & sentiment"],
-  ["secteurs", "Secteurs"], ["simulation", "Simulation"], ["sgi", "SGI"], ["acteurs", "Acteurs du marché"], ["bilan", "Bilan des modèles"], ["lexique", "Lexique"], ["apropos", "À propos"]];
+const RUBRIQUES = { accueil: "Marché", marche: "Marché", alertes: "Marché", titre: "Analyse", actus: "Analyse", secteurs: "Analyse", dividendes: "Analyse", simulation: "Outils", sgi: "Outils", acteurs: "Outils", bilan: "Outils", lexique: "Aide", apropos: "Aide" };
+/** Menu en quatre groupes : surveiller le marché, étudier un titre ou un secteur, outils, aide. */
+const GROUPES = [
+  ["Marché", [["accueil", "Tableau de bord"], ["marche", "Marché"], ["alertes", "Alertes"]]],
+  ["Analyse", [["titre", "Fiche d'un titre"], ["actus", "Actualités & sentiment"], ["secteurs", "Secteurs"], ["dividendes", "Dividendes"]]],
+  ["Outils", [["simulation", "Simulation"], ["sgi", "SGI"], ["acteurs", "Acteurs du marché"], ["bilan", "Bilan des modèles"]]],
+  ["Aide", [["lexique", "Lexique"], ["apropos", "À propos"]]],
+];
 
 function StockPicker({ list, q, setQ, selected, onPick, widened, loading, error }) {
   const [open, setOpen] = useState(false);
@@ -388,10 +407,19 @@ export default function App() {
   const fund = useLoad(() => api.fundamentalsAll().catch(() => []), []);
   const funds = useMemo(() => Object.fromEntries((fund.data || []).map((r) => [r.ticker, r])), [fund.data]);
   const [selected, setSelected] = useState(null);
-  const [view, setView] = useState(() => lireHash().view);          // la page affichée est dans l'adresse (#/marche, #/titre/SNTS.SN) : un rechargement la garde
-  const tickerHash = useRef(lireHash().ticker);
+  const [view, setView] = useState("accueil");   // à l'ouverture on arrive toujours sur le tableau de bord (l'adresse mémorisée d'une visite précédente est ignorée)
+  const [tabTitre, setTabTitre] = useState(null);          // onglet ouvert sur la fiche d'un titre          // la page affichée est dans l'adresse (#/marche, #/titre/SNTS.SN) : un rechargement la garde
+  const tickerHash = useRef(null);
   const [preset, setPreset] = useState(null);       // SGI choisie sur la page SGI, reprise par la simulation
   const [q, setQ] = useState("");
+  const [ouvert, setOuvert] = useState(null);       // sous-menu déroulant ouvert (titre du groupe)
+  useEffect(() => {
+    if (!ouvert) return undefined;
+    const dehors = (e) => { if (!e.target.closest?.(".topnav")) setOuvert(null); };
+    const echap = (e) => { if (e.key === "Escape") setOuvert(null); };
+    document.addEventListener("mousedown", dehors); document.addEventListener("keydown", echap);
+    return () => { document.removeEventListener("mousedown", dehors); document.removeEventListener("keydown", echap); };
+  }, [ouvert]);
   const widened = useMemo(() => new Set((mkt.data || []).filter((r) => r.interval_widened).map((r) => r.ticker)), [mkt.data]);
   const list = useMemo(() => (stocks || []).filter((s) => `${s.ticker} ${s.name || ""}`.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => (a.instrument_type === "indice" ? -1 : 0) - (b.instrument_type === "indice" ? -1 : 0) || a.ticker.localeCompare(b.ticker)),
@@ -403,22 +431,25 @@ export default function App() {
     }
   }, [stocks, selected]);
   useEffect(() => {     // adresse <- page courante ; boutons précédent/suivant du navigateur -> page
-    const h = ["titre", "analyse"].includes(view) && selected ? `#/${view}/${selected.ticker}` : `#/${view}`;
+    const h = view === "titre" && selected ? `#/titre/${selected.ticker}${tabTitre && tabTitre !== "synthese" ? `/${tabTitre}` : ""}` : `#/${view}`;
     if (window.location.hash !== h) window.location.hash = h;
-  }, [view, selected]);
+  }, [view, selected, tabTitre]);
   useEffect(() => {
     const on = () => {
-      const { view: v, ticker } = lireHash();
+      const { view: v, ticker, tab } = lireHash();
       setView(v);
+      if (v === "titre") setTabTitre(tab);
       if (ticker) { const s = (stocks || []).find((x) => x.ticker === ticker); if (s) setSelected(s); else tickerHash.current = ticker; }
     };
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, [stocks]);
-  const open = (ticker) => { const s = (stocks || []).find((x) => x.ticker === ticker); if (s) { setSelected(s); setView("titre"); window.scrollTo?.(0, 0); } };
+  const open = (ticker) => { const s = (stocks || []).find((x) => x.ticker === ticker); if (s) { setSelected(s); setTabTitre(null); setView("titre"); window.scrollTo?.(0, 0); } };
   const toSimulation = (p) => { setPreset(p); setView("simulation"); window.scrollTo?.(0, 0); };
-  const side = view === "titre" || view === "analyse";
+  const side = view === "titre";
   const lastDate = (stocksLive || []).map((x) => x.last_date).filter(Boolean).sort().pop();
+  const go = (k) => { setView(k); setOuvert(null); window.scrollTo?.(0, 0); };
+  const LIBELLE = Object.fromEntries(GROUPES.flatMap(([, items]) => items));
   const goMarket = () => { setView("marche"); window.scrollTo?.(0, 0); };
   return (
     <div className="layout">
@@ -428,10 +459,15 @@ export default function App() {
           <div className="sb-name">Boussole<span> BRVM</span></div>
         </div>
         <nav className="sb-nav" aria-label="Navigation principale">
-          {NAV.map(([k, l]) => (
-            <button key={k} className={view === k ? "on" : ""} aria-current={view === k ? "page" : undefined} onClick={() => { setView(k); window.scrollTo?.(0, 0); }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON[k]}</svg>{l}
-            </button>
+          {GROUPES.map(([titre, items]) => (
+            <div key={titre} className="sb-group" role="group" aria-label={titre}>
+              <div className="sb-group-t">{titre}</div>
+              {items.map(([k, l]) => (
+                <button key={k} className={view === k ? "on" : ""} aria-current={view === k ? "page" : undefined} onClick={() => { setView(k); window.scrollTo?.(0, 0); }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON[k]}</svg>{l}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="sb-note">
@@ -456,13 +492,13 @@ export default function App() {
             : view === "bilan" ? <Evaluation />
             : view === "marche" ? <MarketHub><Market rows={marketRows} funds={funds} loading={mkt.loading} error={mkt.error} onOpen={open} /></MarketHub>
             : view === "secteurs" ? <Sectors onOpen={open} />
+            : view === "dividendes" ? <Dividendes onOpen={open} />
             : view === "simulation" ? <Simulation stocks={stocks} preset={preset} onPresetUsed={() => setPreset(null)} onOpen={open} />
             : view === "acteurs" ? <Acteurs />
             : view === "sgi" ? <Sgi onSimulate={toSimulation} />
-            : view === "analyse" ? <Analyse ticker={selected?.ticker} name={selected?.name} />
             : view === "lexique" ? <Lexique onNavigate={(v) => { setView(v); window.scrollTo?.(0, 0); }} />
             : view === "apropos" ? <Apropos onNavigate={(v) => { setView(v); window.scrollTo?.(0, 0); }} />
-            : selected ? <Stock key={selected.ticker} stock={{ ...selected, ...(stocksLive || []).find((x) => x.ticker === selected.ticker && x.en_seance) }} onBack={() => setView("accueil")} /> : <p className="muted">Sélectionner un titre.</p>}
+            : selected ? <Stock key={selected.ticker} tab={tabTitre} onTab={setTabTitre} stock={{ ...selected, ...(stocksLive || []).find((x) => x.ticker === selected.ticker && x.en_seance) }} onBack={() => setView("accueil")} /> : <p className="muted">Sélectionner un titre.</p>}
         </main>
       </div>
     </div>
