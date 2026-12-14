@@ -29,7 +29,7 @@ const TYPES = { convocations_ag: "Convocation d'AG", projets_resolution: "Projet
   changements_dirigeants: "Changement de dirigeants", communique_societe: "Communiqué", communiques_emetteurs: "Communiqué",
   avis: "Avis" };
 const HORIZONS = [1, 5, 10, 20, 40, 60];
-const TABS = [["synthese", "Synthèse"], ["prevision", "Prévision"], ["technique", "Analyse technique"], ["fondamental", "Analyse fondamentale"], ["statistiques", "Statistiques et canal"], ["publications", "Publications"]];
+const TABS = [["synthese", "Synthèse"], ["prevision", "Prévision"], ["technique", "Analyse technique"], ["fondamental", "Analyse fondamentale"], ["publications", "Publications"]];
 
 /** Prévision à 5 séances (modèle entraîné, repli sur le scénario si aucun modèle) ; scénario de risque au-delà. */
 const loadForecast = (t, horizon) => (horizon === 5
@@ -156,7 +156,6 @@ function Stock({ stock, onBack, tab: tabProp, onTab }) {
       )}
       {tab === "technique" && <><h3>Analyse technique</h3>{hist.data ? <Technical history={hist.data} /> : <p className="muted">Chargement…</p>}</>}
       {tab === "fondamental" && <><h3>Analyse fondamentale</h3><Fundamentals ticker={t} /></>}
-      {tab === "statistiques" && <Analyse ticker={t} name={stock.name} />}
       {tab === "publications" && (
         <>
           <h3>Publications récentes (30 jours)</h3>
@@ -343,16 +342,16 @@ const ICON = {
   apropos: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>,
 };
 const PAGES = ["accueil", "marche", "alertes", "titre", "analyse", "actus", "secteurs", "dividendes", "simulation", "sgi", "acteurs", "bilan", "lexique", "apropos"];
-function lireHash() {       // "#/titre/SNTS.SN/technique" -> { view: "titre", ticker: "SNTS.SN", tab: "technique" } ; l'ancienne page « analyse » devient un onglet de la fiche titre
+function lireHash() {       // "#/titre/SNTS.SN/technique" -> { view: "titre", ticker: "SNTS.SN", tab: "technique" } ; la page « analyse » (statistiques et canal) a sa propre adresse : #/analyse/SNTS.SN
   const [v, t, tab] = (window.location.hash || "").replace(/^#\/?/, "").split("/");
   const view = PAGES.includes(v) ? v : "accueil";
-  return { view: view === "analyse" ? "titre" : view, ticker: t ? decodeURIComponent(t) : null, tab: view === "analyse" ? "statistiques" : tab || null };
+  return { view, ticker: t ? decodeURIComponent(t) : null, tab: view === "titre" ? tab || null : null };
 }
-const RUBRIQUES = { accueil: "Marché", marche: "Marché", alertes: "Marché", titre: "Analyse", actus: "Analyse", secteurs: "Analyse", dividendes: "Analyse", simulation: "Outils", sgi: "Outils", acteurs: "Outils", bilan: "Outils", lexique: "Aide", apropos: "Aide" };
+const RUBRIQUES = { accueil: "Marché", marche: "Marché", alertes: "Marché", titre: "Analyse", actus: "Analyse", secteurs: "Analyse", dividendes: "Analyse", analyse: "Analyse", simulation: "Outils", sgi: "Outils", acteurs: "Outils", bilan: "Outils", lexique: "Aide", apropos: "Aide" };
 /** Menu en quatre groupes : surveiller le marché, étudier un titre ou un secteur, outils, aide. */
 const GROUPES = [
   ["Marché", [["accueil", "Tableau de bord"], ["marche", "Marché"], ["alertes", "Alertes"]]],
-  ["Analyse", [["titre", "Fiche d'un titre"], ["actus", "Actualités & sentiment"], ["secteurs", "Secteurs"], ["dividendes", "Dividendes"]]],
+  ["Analyse", [["titre", "Fiche d'un titre"], ["analyse", "Statistiques et canal"], ["actus", "Actualités & sentiment"], ["secteurs", "Secteurs"], ["dividendes", "Dividendes"]]],
   ["Outils", [["simulation", "Simulation"], ["sgi", "SGI"], ["acteurs", "Acteurs du marché"], ["bilan", "Bilan des modèles"]]],
   ["Aide", [["lexique", "Lexique"], ["apropos", "À propos"]]],
 ];
@@ -431,7 +430,7 @@ export default function App() {
     }
   }, [stocks, selected]);
   useEffect(() => {     // adresse <- page courante ; boutons précédent/suivant du navigateur -> page
-    const h = view === "titre" && selected ? `#/titre/${selected.ticker}${tabTitre && tabTitre !== "synthese" ? `/${tabTitre}` : ""}` : `#/${view}`;
+    const h = view === "analyse" && selected ? `#/analyse/${selected.ticker}` : view === "titre" && selected ? `#/titre/${selected.ticker}${tabTitre && tabTitre !== "synthese" ? `/${tabTitre}` : ""}` : `#/${view}`;
     if (window.location.hash !== h) window.location.hash = h;
   }, [view, selected, tabTitre]);
   useEffect(() => {
@@ -446,7 +445,7 @@ export default function App() {
   }, [stocks]);
   const open = (ticker) => { const s = (stocks || []).find((x) => x.ticker === ticker); if (s) { setSelected(s); setTabTitre(null); setView("titre"); window.scrollTo?.(0, 0); } };
   const toSimulation = (p) => { setPreset(p); setView("simulation"); window.scrollTo?.(0, 0); };
-  const side = view === "titre";
+  const side = view === "titre" || view === "analyse";
   const lastDate = (stocksLive || []).map((x) => x.last_date).filter(Boolean).sort().pop();
   const go = (k) => { setView(k); setOuvert(null); window.scrollTo?.(0, 0); };
   const LIBELLE = Object.fromEntries(GROUPES.flatMap(([, items]) => items));
@@ -488,6 +487,7 @@ export default function App() {
           )}
           {view === "accueil" ? <Dashboard stocks={stocksLive} market={marketRows} onOpen={open} onMarket={goMarket} />
             : view === "alertes" ? <Alertes onOpen={open} />
+            : view === "analyse" ? <Analyse ticker={selected?.ticker} name={selected?.name} />
             : view === "actus" ? <News onOpen={open} />
             : view === "bilan" ? <Evaluation />
             : view === "marche" ? <MarketHub><Market rows={marketRows} funds={funds} loading={mkt.loading} error={mkt.error} onOpen={open} /></MarketHub>
