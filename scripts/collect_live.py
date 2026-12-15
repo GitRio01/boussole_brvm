@@ -40,6 +40,8 @@ def main() -> None:
     ap.add_argument("--fin", default="15:30", help="heure UTC de fin de séance")
     ap.add_argument("--une-fois", action="store_true")
     ap.add_argument("--sans-cloture", action="store_true")
+    ap.add_argument("--duree-max", type=int, default=0,
+                    help="minutes maximum avant de s'arrêter proprement (0 = sans limite ; utile sous GitHub Actions, limité à 6 h)")
     a = ap.parse_args()
     if a.interval < 15:
         raise SystemExit("Intervalle minimal : 15 s (le site n'est pas à nous : restons polis).")
@@ -49,18 +51,29 @@ def main() -> None:
     fetcher.timeout = 20
     h0, h1 = _hm(a.debut), _hm(a.fin)
     derniers: list[dict] = []
+    t0 = _now()
+
+    def _temps_ecoule() -> bool:
+        return a.duree_max > 0 and (_now() - t0).total_seconds() >= a.duree_max * 60
+
     if not a.une_fois:
         n = _now()
         if n.weekday() >= 5:
             log.info("Pas de séance aujourd'hui (week-end) : rien à collecter.")
             return
+        if (n.hour, n.minute) >= h1:
+            log.info("Séance du jour déjà terminée (%02d:%02d UTC) : rien à collecter.", *h1)
+            return
         while (n.hour, n.minute) < h0:
+            if _temps_ecoule():
+                log.info("Durée maximale atteinte avant l'ouverture : arrêt.")
+                return
             log.info("Attente de l'ouverture (%02d:%02d UTC)…", *h0)
             time.sleep(min(60, a.interval))
             n = _now()
     while True:
         now = _now()
-        if not a.une_fois and (now.hour, now.minute) >= h1:
+        if not a.une_fois and ((now.hour, now.minute) >= h1 or _temps_ecoule()):
             break
         try:
             quotes = parse_all(fetcher.get(URL_QUOTES).text)

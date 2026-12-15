@@ -248,8 +248,20 @@ export default function Simulation({ stocks, preset, onPresetUsed, onOpen }) {
               </div>
               <p className="sim-explique">{(() => {
                 if (plan === "unique" || !total) return `Vous investissez ${fcfa(total)} en une seule fois, le premier jour${dDebut ? ` (${dDebut})` : ""}.`;
-                const jours = perso && dDebut ? Math.max(0, (new Date(dFin || new Date()) - new Date(dDebut)) / 86400000) : duree * 365.25;
-                const nb = Math.max(1, plan === "mensuel" ? Math.round(jours / 30.44) : Math.round(jours / 365.25));
+                // Dates choisies : le 1er versement a lieu le jour du début, puis chaque mois (ou année) jusqu'à la date de fin INCLUSE, comme le
+                // calcul du rejeu (Aug 14 -> Dec 14 = 5 versements : 14/08, 14/09, 14/10, 14/11, 14/12). Sans dates : durée en années.
+                const nbDates = () => {
+                  const d0 = new Date(`${dDebut}T00:00:00`), f = new Date(dFin ? `${dFin}T00:00:00` : new Date());
+                  let n = 0;
+                  for (let k = 0; k < 1000; k++) {
+                    const c = new Date(d0);
+                    if (plan === "mensuel") c.setMonth(d0.getMonth() + k); else c.setFullYear(d0.getFullYear() + k);
+                    if (c > f) break;
+                    n++;
+                  }
+                  return n;
+                };
+                const nb = perso && dDebut ? Math.max(1, nbDates()) : Math.max(1, Math.round(duree * (plan === "mensuel" ? 12 : 1)));
                 return `Vous versez ${fcfa(total)} ${plan === "mensuel" ? "chaque mois" : "chaque année"}, ${perso && dDebut ? `du ${dDebut} au ${dFin || "dernier cours"}` : `pendant ${duree} an${duree > 1 ? "s" : ""}`} : environ ${nb} versements, soit ${fcfa(total * nb)} au total.`;
               })()}{" "}{reinv ? "Chaque dividende reçu sert à racheter des actions du même titre." : "Les dividendes reçus restent en espèces, sans intérêt."}</p>
               <details className="sim-avance"><summary>Options avancées</summary>
